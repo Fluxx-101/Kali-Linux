@@ -1,0 +1,154 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Kali Linux Replica</title>
+    <style>
+        body { 
+            background-color: #000; 
+            color: #aaa; 
+            font-family: 'Courier New', Courier, monospace; 
+            padding: 20px; 
+            margin: 0; 
+            height: 100vh;
+            box-sizing: border-box;
+            overflow-y: auto;
+        }
+        .prompt { color: #ff00ff; font-weight: bold; }
+        .path { color: #00ffff; }
+        .output { color: #ddd; white-space: pre-wrap; word-wrap: break-word; margin-bottom: 10px; }
+        .input-line { display: flex; align-items: center; }
+        input { 
+            background: transparent; 
+            border: none; 
+            color: #fff; 
+            font-family: inherit; 
+            font-size: inherit; 
+            outline: none; 
+            flex-grow: 1; 
+            margin-left: 5px; 
+        }
+        /* Blinking cursor effect */
+        input:focus { border-bottom: 1px solid #fff; }
+        
+        /* Boot animation class */
+        .boot-text { opacity: 0; animation: fadeIn 0.5s forwards; }
+        @keyframes fadeIn { to { opacity: 1; } }
+    </style>
+</head>
+<body>
+    <div id="terminal"></div>
+
+    <script>
+        const terminal = document.getElementById('terminal');
+        let commandHistory = [];
+        let historyIndex = -1;
+
+        function print(text) {
+            const div = document.createElement('div');
+            div.className = 'output';
+            div.textContent = text;
+            terminal.appendChild(div);
+        }
+
+        function updatePrompt() {
+            const line = document.createElement('div');
+            line.className = 'input-line';
+            line.innerHTML = `<span class="prompt">root@kali</span>:<span class="path">~</span># <input type="text" id="cmdInput" autofocus>`;
+            terminal.appendChild(line);
+            
+            const input = document.getElementById('cmdInput');
+            input.focus();
+            input.addEventListener('keydown', handleKey);
+        }
+
+        function handleKey(e) {
+            const input = e.target;
+            if (e.key === 'Enter') {
+                const cmd = input.value.trim();
+                input.parentElement.style.display = 'none'; // Hide current line
+                processCommand(cmd);
+                if (cmd) commandHistory.push(cmd);
+                historyIndex = commandHistory.length;
+                updatePrompt();
+            } else if (e.key === 'ArrowUp') {
+                if (historyIndex > 0) {
+                    historyIndex--;
+                    input.value = commandHistory[historyIndex];
+                }
+                e.preventDefault();
+            } else if (e.key === 'ArrowDown') {
+                if (historyIndex < commandHistory.length - 1) {
+                    historyIndex++;
+                    input.value = commandHistory[historyIndex];
+                } else {
+                    historyIndex = commandHistory.length;
+                    input.value = '';
+                }
+                e.preventDefault();
+            }
+        }
+
+        function processCommand(cmd) {
+            switch(cmd.toLowerCase()) {
+                case 'help':
+                    print("Available commands: help, clear, whoami, uname, ls, nmap, date, exit");
+                    break;
+                case 'clear':
+                    terminal.innerHTML = '';
+                    return;
+                case 'whoami':
+                    print("root");
+                    break;
+                case 'uname -a':
+                    print("Linux kali 6.5.0-kali9-amd64 #1 SMP PREEMPT_DYNAMIC Debian 6.5.6-1kali1 (2023-10-17) x86_64 GNU/Linux");
+                    break;
+                case 'ls':
+                    print("Desktop  Documents  Downloads  Music  Pictures  Public  Templates  Videos  tools.txt");
+                    break;
+                case 'date':
+                    print(new Date().toString());
+                    break;
+                case 'nmap':
+                    print("Starting Nmap 7.94 ( https://nmap.org )\nNmap scan report for target\nHost is up (0.00032s latency).\nPORT   STATE SERVICE\n22/tcp open  ssh\n80/tcp open  http");
+                    break;
+                case 'exit':
+                    print("Connection closed.");
+                    setTimeout(() => location.reload(), 1000);
+                    break;
+                default:
+                    print(`bash: ${cmd}: command not found`);
+            }
+        }
+
+        // Boot sequence
+        (async () => {
+            const bootMessages = [
+                "[ OK ] Started System Initialization.",
+                "[ OK ] Started Kernel.",
+                "[ OK ] Started Network Manager.",
+                "[ OK ] Reached target Graphical Interface."
+            ];
+            
+            for (let msg of bootMessages) {
+                await new Promise(r => setTimeout(r, 600));
+                const div = document.createElement('div');
+                div.className = 'output boot-text';
+                div.textContent = msg;
+                terminal.appendChild(div);
+            }
+            
+            await new Promise(r => setTimeout(r, 500));
+            print("\nWelcome to Kali Linux Rolling (x86_64)\n");
+            updatePrompt();
+        })();
+        
+        // Global click focus
+        document.addEventListener('click', () => {
+            const inputs = document.querySelectorAll('input');
+            if(inputs.length) inputs[inputs.length-1].focus();
+        });
+    </script>
+</body>
+</html>

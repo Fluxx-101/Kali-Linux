@@ -3,6 +3,7 @@ import platform
 import datetime
 import time
 import subprocess
+import sys
 
 def clear_screen():
     # Checks if Windows or Linux/Mac and clears screen accordingly
@@ -68,6 +69,7 @@ if __name__ == "__main__":
     
     while True:
         try:
+            # We use input() which will trigger EOFError if no input is available (like on GitHub)
             cmd = input("\033[1;35mroot@kali\033[0m:\033[1;36m~\033[0m# ")
             if cmd.strip() == '':
                 continue
@@ -77,6 +79,10 @@ if __name__ == "__main__":
             
             if not run_command(cmd):
                 break
+        except EOFError:
+            # This happens on GitHub because there is no physical keyboard
+            print("\n[INFO] No input stream detected (Expected in headless mode). Exiting gracefully.")
+            break
         except KeyboardInterrupt:
             print("\nKeyboard interrupt detected. Exiting...")
             break
